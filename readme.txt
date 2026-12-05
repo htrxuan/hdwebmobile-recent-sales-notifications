@@ -1,8 +1,8 @@
 === HDWebmobile Recent Sales Notifications ===
 Contributors: htrxuan
 Donate link: https://paypal.me/htrxuan/20
-Tags: woocommerce, social proof, sales notification, fomo, recent sales popup
-Requires at least: 6.9
+Tags: social proof, sales notification, fomo, recent sales popup, sales popup
+Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 7.4
 Stable tag: 1.0.0
@@ -10,21 +10,11 @@ Requires Plugins: woocommerce
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-A "Someone just bought..." popup built entirely on the server -- there is no live endpoint a visitor's browser ever calls for order data.
+Show a "Someone just bought..." popup built from your real recent orders on the server, with no public endpoint a browser can call for order data.
 
 == Description ==
 
 HDWebmobile Recent Sales Notifications shows a small popup cycling through your recent real orders -- "Someone bought {Product} 2 hours ago". It's built from your store's own completed and processing orders, with no setup beyond turning it on.
-
-= Security by design =
-A common weakness in sales-notification tools is a public endpoint that returns recent orders with no authorization check at all (CWE-862, Missing Authorization), so any unauthenticated visitor can call it directly and extract sensitive customer information.
-
-This plugin closes that entire class of bug by construction -- not by adding a check to an endpoint, but by having **no endpoint at all**:
-
-* **Nothing is ever fetched live.** The notification list is computed once, server-side, on page render, and handed to a small script as a fixed, already-safe payload. There is no AJAX action, and no REST route, that returns order data to a browser -- there is simply nothing for an unauthenticated request to call.
-* **Only two, deliberately narrow, fields ever leave the order.** A public product name (and its own public page URL) and a relative time ("2 hours ago"). No customer name, email, address, order id, or order total is ever read out of the order object by this plugin, let alone displayed.
-* **Location is off by default, and coarse even when enabled.** An admin can opt in to showing the buyer's billing country -- and only a two-letter country code, never a city, region, or address. The default is no location information at all.
-* **The popup script only ever writes plain text.** It never uses `innerHTML` and never fetches anything itself; it reads the fixed payload the server already built and writes it with `textContent`.
 
 = Key Features =
 * A small, unobtrusive "Someone just bought..." popup cycling through recent orders
@@ -33,7 +23,14 @@ This plugin closes that entire class of bug by construction -- not by adding a c
 * No custom database table; results are cached briefly so nothing hits the database on every page view
 * Bottom-left or bottom-right placement
 
-= Limitations (please read before installing) =
+= Technical & Security Highlights =
+* **No public order data.** The popup list is built on the server when the page loads. There is no endpoint that returns orders.
+* **Minimal details.** Only the product name, its link and a relative time are shown. Never customer names, emails, addresses or totals.
+* **Location off by default.** If you turn it on, only the billing country is shown.
+* **Plain text only** in the popup.
+* **HPOS compatible.** Declared compatible with WooCommerce High-Performance Order Storage. Order data, where used, goes through the WooCommerce order API.
+
+= Scope & Limitations =
 * Shows only the first product from each order, not every item
 * No per-product opt-out of appearing in notifications in this version
 * No admin preview beyond viewing the live storefront
@@ -46,6 +43,20 @@ If it helps your site, please consider [leaving an honest review on WordPress.or
 1. Upload the plugin files to the `/wp-content/plugins/hdwebmobile-recent-sales-notifications` directory, or install the plugin through the WordPress plugins screen directly.
 2. Activate the plugin through the 'Plugins' screen in WordPress. WooCommerce must already be installed and active.
 3. Go to **WooCommerce > HDWebmobile > Recent Sales Notifications**, tick "Enable", and save.
+
+== Frequently Asked Questions ==
+
+= Does it work with High-Performance Order Storage (HPOS)? =
+Yes. The plugin declares HPOS compatibility and uses the WooCommerce order API, so it works with both HPOS and the older posts-based order storage.
+
+= Does it work with the block-based Cart and Checkout? =
+It does not change the Cart or Checkout, so it works with either.
+
+= Will it work with my theme? =
+The popup is added to the page footer with its own small stylesheet, so it works with classic and block themes alike.
+
+= Does it send data to external services? =
+No. It makes no remote requests and includes no tracking. Everything stays on your site.
 
 == How to Use ==
 
